@@ -1,9 +1,10 @@
+@file:OptIn(ExperimentalUnsignedTypes::class)
+
 package kotlinx.serialization.cbor
 
-import kotlinx.serialization.decodeFromByteArray
-import kotlinx.serialization.encodeToByteArray
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import kotlinx.serialization.*
+import kotlinx.serialization.builtins.*
+import kotlin.test.*
 
 class CborNumberEncodingTest {
 
@@ -212,4 +213,37 @@ class CborNumberEncodingTest {
             actual = Cbor.decodeFromByteArray(bytes),
         )
     }
+
+    @Test
+    fun testEncodingUnsignedValuesAsPositiveInteger() {
+        assertEquals(expected = "18c8", actual = Cbor.encodeToHexString(UByte.serializer(), 200u))
+        assertEquals(expected = "197d00", actual = Cbor.encodeToHexString(UShort.serializer(), 32000u))
+        assertEquals(expected = "1a80000000", actual = Cbor.encodeToHexString(UInt.serializer(), 2147483648u))
+        assertEquals(
+            expected = "1b8000000000000000",
+            actual = Cbor.encodeToHexString(ULong.serializer(), 9223372036854775808uL)
+        )
+        assertEquals(expected = "9f18d0ff", actual = Cbor.encodeToHexString(UByteArraySerializer(), ubyteArrayOf(208u)))
+        assertEquals(
+            expected = "9f198000ff",
+            actual = Cbor.encodeToHexString(UShortArraySerializer(), ushortArrayOf(32768u))
+        )
+        assertEquals(
+            expected = "9f1a80000000ff",
+            actual = Cbor.encodeToHexString(UIntArraySerializer(), uintArrayOf(2147483648u))
+        )
+        assertEquals(
+            expected = "9f1b8000000000000000ff",
+            actual = Cbor.encodeToHexString(ULongArraySerializer(), ulongArrayOf(9223372036854775808uL))
+        )
+    }
+
+    /*
+     * Upstream #3194 additionally asserted that the *legacy* signed encodings of unsigned Kotlin types
+     * (e.g. UByte 200u written as the negative integer -56, "3837") remain decodable. This fork
+     * deliberately rejects those encodings instead - see CborUnsignedInteroperabilityTest -
+     * so upstream's testDecodingLegacySignedEncodingOfUnsignedValues and testUnsignedArrayMixedDecoding
+     * are intentionally omitted here. Writing still produces canonical unsigned integers, which the
+     * testUnsigned* encoding tests above cover.
+     */
 }

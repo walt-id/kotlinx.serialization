@@ -85,6 +85,7 @@ internal sealed class AbstractCborWriter(
 
     protected var encodeByteArrayAsByteString = false
 
+
     class Data(val bytes: ByteArrayOutput, var elementCount: Int)
 
     protected abstract fun getDestination(): ByteArrayOutput
