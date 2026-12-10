@@ -155,4 +155,12 @@ class FormatsTest {
             "Project(name=kotlinx.serialization, attachment=[10, 11, 12, 13])"
         )
     }
+
+    @Test
+    fun testExampleFormats19() {
+        captureOutput("ExampleFormats19") { example.exampleFormats19.main() }.verifyOutputLines(
+            "0a03546f6d1019",
+            "0a03546f6d1019"
+        )
+    }
 }

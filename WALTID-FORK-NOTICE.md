@@ -24,8 +24,10 @@ Group and artifact names are unchanged from upstream (`org.jetbrains.kotlinx:kot
 version is walt.id-specific:
 
 ```
-1.11.1-waltid_<yyyyMMdd>-SNAPSHOT
+1.14.0-waltid-<yyyyMMdd>-SNAPSHOT
 ```
+
+Publishing uses the `WALTID_MAVEN_USERNAME` and `WALTID_MAVEN_PASSWORD` environment variables.
 
 ---
 

@@ -3,6 +3,7 @@
  */
 
 import kotlinx.validation.*
+import org.gradle.api.publish.PublishingExtension
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.dokka.gradle.*
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
@@ -14,6 +15,7 @@ plugins {
     id("org.jetbrains.dokka")
     id("benchmark-conventions")
     id("kover-conventions")
+    id("release-conventions")
 
     alias(libs.plugins.serialization) apply false
 }
@@ -29,7 +31,7 @@ allprojects {
     group = "org.jetbrains.kotlinx"
 
     // version setup
-    val deployVersion = properties["DeployVersion"]
+    val deployVersion = providers.gradleProperty("DeployVersion").orNull
     if (deployVersion != null) version = deployVersion
     if (project.hasProperty("bootstrap")) {
         version = "$version-SNAPSHOT"
@@ -53,6 +55,20 @@ allprojects {
     repositories {
         mavenCentral()
         maven("https://redirector.kotlinlang.org/maven/dev")
+    }
+    plugins.withId("maven-publish") {
+        configure<PublishingExtension> {
+            repositories {
+                maven {
+                    name = "waltidSnapshots"
+                    url = uri("https://maven.waltid.dev/snapshots")
+                    credentials {
+                        username = providers.environmentVariable("WALTID_MAVEN_USERNAME").orNull
+                        password = providers.environmentVariable("WALTID_MAVEN_PASSWORD").orNull
+                    }
+                }
+            }
+        }
     }
 }
 
